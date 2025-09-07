@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrackIt - Modern Expense Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#6366f1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&family=Manrope:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="light-theme">
+    <div class="app-container">
+        <!-- Header with Balance -->
+        <header class="modern-header">
+            <div class="header-top">
+                <div class="user-info">
+                    <div class="user-avatar">👤</div>
+                    <div class="user-details">
+                        <span class="greeting">Good Morning</span>
+                        <span class="username">User</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn notification-btn">🔔</button>
+                    <button class="icon-btn theme-toggle" id="themeToggle">🌙</button>
+                </div>
+            </div>
+            
+            <!-- Balance Card -->
+            <div class="balance-card">
+                <div class="balance-header">
+                    <span class="balance-label">Total Balance</span>
+                    <div class="currency-selector">
+                        <select id="currencySelect">
+                            <option value="INR">₹</option>
+                            <option value="USD">$</option>
+                            <option value="EUR">€</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="balance-amount" id="netBalance">₹0.00</div>
+                <div class="balance-change">
+                    <span id="balanceChange">+₹0.00</span>
+                    <span class="change-period">this month</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <button class="quick-btn expense-btn" data-action="add-expense">
+                <div class="quick-icon">➖</div>
+                <span>Add Expense</span>
+            </button>
+            <button class="quick-btn income-btn" data-action="add-income">
+                <div class="quick-icon">➕</div>
+                <span>Add Income</span>
+            </button>
+            <button class="quick-btn transfer-btn" data-action="transfer">
+                <div class="quick-icon">🔄</div>
+                <span>Transfer</span>
+            </button>
+            <button class="quick-btn more-btn" data-action="more">
+                <div class="quick-icon">⋯</div>
+                <span>More</span>
+            </button>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="bottom-nav">
+            <button class="nav-btn active" data-tab="home">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-label">Home</span>
+            </button>
+            <button class="nav-btn" data-tab="expenses">
+                <span class="nav-icon">📊</span>
+                <span class="nav-label">Expenses</span>
+            </button>
+            <button class="nav-btn" data-tab="bills">
+                <span class="nav-icon">📅</span>
+                <span class="nav-label">Bills</span>
+            </button>
+            <button class="nav-btn" data-tab="khata">
+                <span class="nav-icon">📖</span>
+                <span class="nav-label">Khata</span>
+            </button>
+            <button class="nav-btn" data-tab="budget">
+                <span class="nav-icon">🎯</span>
+                <span class="nav-label">Budget</span>
+            </button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Home Tab -->
+            <div class="tab-content active" id="home">
+                <!-- Stats Cards -->
+                <div class="stats-section">
+                    <div class="section-title">
+                        <h2>Today's Overview</h2>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card spending">
+                            <div class="stat-header">
+                                <span class="stat-title">Today's Spending</span>
+                                <span class="stat-icon">💸</span>
+                            </div>
+                            <div class="stat-amount" id="todaySpending">₹0.00</div>
+                            <div class="stat-trend down">
+                                <span class="trend-icon">📉</span>
+                                <span>12% less than yesterday</span>
+                            </div>
+                        </div>
+                        <div class="stat-card income">
+                            <div class="stat-header">
+                                <span class="stat-title">Monthly Income</span>
+                                <span class="stat-icon">💰</span>
+                            </div>
+                            <div class="stat-amount" id="monthIncome">₹0.00</div>
+                            <div class="stat-trend up">
+                                <span class="trend-icon">📈</span>
+                                <span>8% more than last month</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="recent-section">
+                    <div class="section-header">
+                        <h3>Recent Transactions</h3>
+                        <button class="see-all-btn">See All</button>
+                    </div>
+                    <div class="recent-list" id="recentTransactions">
+                        <!-- Recent transactions will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Budget Progress -->
+                <div class="budget-overview">
+                    <div class="section-header">
+                        <h3>Monthly Budget</h3>
+                        <span class="budget-amount" id="budgetRemaining">₹0 left</span>
+                    </div>
+                    <div class="budget-card">
+                        <div class="budget-circle">
+                            <svg class="progress-ring" width="120" height="120">
+                                <circle class="progress-ring-background" cx="60" cy="60" r="54"></circle>
+                                <circle class="progress-ring-progress" cx="60" cy="60" r="54" id="budgetCircle"></circle>
+                            </svg>
+                            <div class="budget-center">
+                                <span class="budget-percentage" id="budgetPercentage">0%</span>
+                                <span class="budget-used">Used</span>
+                            </div>
+                        </div>
+                        <div class="budget-details">
+                            <div class="budget-item">
+                                <span class="budget-label">Budget</span>
+                                <span class="budget-value" id="budgetTotal">₹0</span>
+                            </div>
+                            <div class="budget-item">
+                                <span class="budget-label">Spent</span>
+                                <span class="budget-value" id="budgetSpent">₹0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Expenses Tab -->
+            <div class="tab-content" id="expenses">
+                <div class="page-header">
+                    <h2>Expenses</h2>
+                    <button class="add-btn" id="addExpenseBtn">+</button>
+                </div>
+
+                <!-- Expense Stats -->
+                <div class="expense-stats">
+                    <div class="expense-stat-card">
+                        <span class="expense-stat-label">This Month</span>
+                        <span class="expense-stat-amount" id="monthSpending">₹0.00</span>
+                    </div>
+                    <div class="expense-stat-card">
+                        <span class="expense-stat-label">Average Daily</span>
+                        <span class="expense-stat-amount" id="avgDaily">₹0.00</span>
+                    </div>
+                </div>
+
+                <!-- Category Breakdown -->
+                <div class="category-section">
+                    <h3>Categories</h3>
+                    <div class="category-grid" id="categoryBreakdown">
+                        <!-- Categories will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Expense List -->
+                <div class="expense-list-section">
+                    <div class="section-header">
+                        <h3>All Expenses</h3>
+                        <div class="filter-buttons">
+                            <button class="filter-btn active" data-filter="all">All</button>
+                            <button class="filter-btn" data-filter="today">Today</button>
+                            <button class="filter-btn" data-filter="week">Week</button>
+                            <button class="filter-btn" data-filter="month">Month</button>
+                        </div>
+                    </div>
+                    <div class="expense-list" id="expenseList">
+                        <!-- Expenses will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bills Tab -->
+            <div class="tab-content" id="bills">
+                <div class="page-header">
+                    <h2>Bills & Reminders</h2>
+                    <button class="add-btn" id="addBillBtn">+</button>
+                </div>
+
+                <!-- Bills Overview -->
+                <div class="bills-overview">
+                    <div class="bill-summary-card">
+                        <div class="bill-summary-item">
+                            <span class="bill-summary-label">Due This Week</span>
+                            <span class="bill-summary-count" id="dueThisWeek">0</span>
+                        </div>
+                        <div class="bill-summary-item">
+                            <span class="bill-summary-label">Total Amount</span>
+                            <span class="bill-summary-amount" id="totalBillsAmount">₹0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bills List -->
+                <div class="bills-list" id="billsList">
+                    <!-- Bills will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Khata Tab -->
+            <div class="tab-content" id="khata">
+                <div class="page-header">
+                    <h2>Khata Book</h2>
+                    <button class="add-btn" id="addKhataBtn">+</button>
+                </div>
+
+                <!-- Khata Overview -->
+                <div class="khata-overview">
+                    <div class="khata-summary">
+                        <div class="khata-card lend">
+                            <div class="khata-icon">💸</div>
+                            <div class="khata-details">
+                                <span class="khata-label">Money Lent</span>
+                                <span class="khata-amount" id="totalLent">₹0.00</span>
+                            </div>
+                        </div>
+                        <div class="khata-card borrow">
+                            <div class="khata-icon">💰</div>
+                            <div class="khata-details">
+                                <span class="khata-label">Money Borrowed</span>
+                                <span class="khata-amount" id="totalBorrowed">₹0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="khata-net">
+                        <div class="net-position">
+                            <span class="net-label">Net Position</span>
+                            <span class="net-amount" id="netPosition">₹0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Khata Entries -->
+                <div class="khata-list" id="khataList">
+                    <!-- Khata entries will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Budget Tab -->
+            <div class="tab-content" id="budget">
+                <div class="page-header">
+                    <h2>Budget & Goals</h2>
+                    <button class="add-btn" id="addGoalBtn">+</button>
+                </div>
+
+                <!-- Budget Setup -->
+                <div class="budget-setup">
+                    <div class="budget-input-card">
+                        <h3>Monthly Budget</h3>
+                        <div class="input-group">
+                            <input type="number" id="monthlyBudgetInput" placeholder="Enter amount">
+                            <button class="set-btn" id="setBudgetBtn">Set</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Goals Section -->
+                <div class="goals-section">
+                    <h3>Savings Goals</h3>
+                    <div class="goals-list" id="goalsList">
+                        <!-- Goals will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Expense Modal -->
+    <div class="modal" id="expenseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="expenseModalTitle">Add Expense</h3>
+                <button class="modal-close" id="closeExpenseModal">×</button>
+            </div>
+            <form id="expenseForm">
+                <div class="form-group">
+                    <label>Amount</label>
+                    <input type="number" id="expenseAmount" placeholder="0.00" required>
+                </div>
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="expenseTitle" placeholder="What did you spend on?" required>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <div class="category-buttons">
+                        <button type="button" class="category-btn" data-category="food">🍽️ Food</button>
+                        <button type="button" class="category-btn" data-category="transport">🚗 Transport</button>
+                        <button type="button" class="category-btn" data-category="shopping">🛍️ Shopping</button>
+                        <button type="button" class="category-btn" data-category="entertainment">🎬 Entertainment</button>
+                        <button type="button" class="category-btn" data-category="bills">💡 Bills</button>
+                        <button type="button" class="category-btn" data-category="health">🏥 Health</button>
+                    </div>
+                    <input type="hidden" id="expenseCategory" required>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="expenseDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Notes (Optional)</label>
+                    <textarea id="expenseDescription" placeholder="Add any notes..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" id="cancelExpense">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Expense</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bill Modal -->
+    <div class="modal" id="billModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="billModalTitle">Add Bill</h3>
+                <button class="modal-close" id="closeBillModal">×</button>
+            </div>
+            <form id="billForm">
+                <div class="form-group">
+                    <label>Bill Name</label>
+                    <input type="text" id="billTitle" placeholder="e.g., Electricity Bill" required>
+                </div>
+                <div class="form-group">
+                    <label>Amount</label>
+                    <input type="number" id="billAmount" placeholder="0.00" required>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="billCategory" required>
+                        <option value="">Select Category</option>
+                        <option value="utilities">⚡ Utilities</option>
+                        <option value="rent">🏠 Rent</option>
+                        <option value="insurance">🛡️ Insurance</option>
+                        <option value="subscription">📱 Subscription</option>
+                        <option value="loan">💳 Loan</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Due Date</label>
+                    <input type="date" id="billDueDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Recurring</label>
+                    <select id="billRecurring">
+                        <option value="once">One-time</option>
+                        <option value="monthly">Monthly</option>
+                        <option value="quarterly">Quarterly</option>
+                        <option value="yearly">Yearly</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" id="cancelBill">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Bill</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Khata Modal -->
+    <div class="modal" id="khataModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="khataModalTitle">Add Entry</h3>
+                <button class="modal-close" id="closeKhataModal">×</button>
+            </div>
+            <form id="khataForm">
+                <div class="form-group">
+                    <label>Type</label>
+                    <div class="type-buttons">
+                        <button type="button" class="type-btn" data-type="lent">💸 Money Lent</button>
+                        <button type="button" class="type-btn" data-type="borrowed">💰 Money Borrowed</button>
+                    </div>
+                    <input type="hidden" id="khataType" required>
+                </div>
+                <div class="form-group">
+                    <label>Person Name</label>
+                    <input type="text" id="khataPersonName" placeholder="Who did you lend to / borrow from?" required>
+                </div>
+                <div class="form-group">
+                    <label>Amount</label>
+                    <input type="number" id="khataAmount" placeholder="0.00" required>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="khataDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Notes (Optional)</label>
+                    <textarea id="khataNotes" placeholder="Reason, interest rate, due date etc..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" id="cancelKhata">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Entry</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
